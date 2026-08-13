@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraCare | Advanced Hospital Management System</title>
+    <!-- Modern Typography from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">✚</div>
+                <div class="brand-text">
+                    <h2>AuraCare</h2>
+                    <span>Hospital Enterprise</span>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <button class="nav-btn active" data-tab="dashboard">
+                    <span class="icon">📊</span>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-btn" data-tab="patients">
+                    <span class="icon">👥</span>
+                    <span>Patients</span>
+                </button>
+                <button class="nav-btn" data-tab="doctors">
+                    <span class="icon">👨‍⚕️</span>
+                    <span>Doctors</span>
+                </button>
+                <button class="nav-btn" data-tab="appointments">
+                    <span class="icon">📅</span>
+                    <span>Appointments</span>
+                </button>
+                <button class="nav-btn" data-tab="records">
+                    <span class="icon">📋</span>
+                    <span>Medical Records</span>
+                </button>
+                <button class="nav-btn" data-tab="billing">
+                    <span class="icon">💳</span>
+                    <span>Billing & Invoices</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="system-status">
+                    <span class="status-dot online"></span>
+                    <span>System Status: <strong>Active</strong></span>
+                </div>
+                <p class="copyright">Spring Boot 3 • Hibernate JPA</p>
+            </div>
+        </aside>
+
+        <!-- Main Content View -->
+        <main class="main-content">
+            <!-- Top Header Bar -->
+            <header class="top-header">
+                <div class="page-title-box">
+                    <h1 id="page-title">Dashboard Overview</h1>
+                    <p id="page-subtitle">Real-time clinical operations and revenue monitoring</p>
+                </div>
+                <div class="header-actions">
+                    <div class="live-clock" id="live-clock">--:--:--</div>
+                    <button class="btn btn-primary" id="global-action-btn" onclick="openModal('patient-modal')">
+                        <span>+ New Patient</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- TAB 1: DASHBOARD -->
+            <section id="tab-dashboard" class="tab-content active">
+                <div class="metrics-grid">
+                    <div class="metric-card cyan">
+                        <div class="metric-icon">👥</div>
+                        <div class="metric-info">
+                            <span class="metric-label">Total Patients</span>
+                            <h3 id="stat-patients">0</h3>
+                        </div>
+                    </div>
+                    <div class="metric-card purple">
+                        <div class="metric-icon">👨‍⚕️</div>
+                        <div class="metric-info">
+                            <span class="metric-label">Active Doctors</span>
+                            <h3 id="stat-doctors">0</h3>
+                        </div>
+                    </div>
+                    <div class="metric-card emerald">
+                        <div class="metric-icon">📅</div>
+                        <div class="metric-info">
+                            <span class="metric-label">Today's Appointments</span>
+                            <h3 id="stat-today-appointments">0</h3>
+                        </div>
+                    </div>
+                    <div class="metric-card amber">
+                        <div class="metric-icon">💳</div>
+                        <div class="metric-info">
+                            <span class="metric-label">Total Paid Revenue</span>
+                            <h3 id="stat-paid-revenue">$0.00</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-columns">
+                    <!-- Today's Appointments List -->
+                    <div class="card glass-card">
+                        <div class="card-header">
+                            <h3>Today's Schedule</h3>
+                            <button class="btn btn-sm btn-ghost" onclick="switchTab('appointments')">View All</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Patient</th>
+                                        <th>Doctor</th>
+                                        <th>Time</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dash-appointments-table">
+                                    <tr><td colspan="4" class="text-center">Loading today's schedule...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Doctor Quick Overview -->
+                    <div class="card glass-card">
+                        <div class="card-header">
+                            <h3>On-Duty Specialists</h3>
+                            <button class="btn btn-sm btn-ghost" onclick="switchTab('doctors')">View Roster</button>
+                        </div>
+                        <div class="doctor-quick-list" id="dash-doctors-list">
+                            <p class="text-center">Loading doctors roster...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: PATIENTS -->
+            <section id="tab-patients" class="tab-content">
+                <div class="toolbar">
+                    <div class="search-box">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="patient-search" placeholder="Search patients by name, phone, or email..." onkeyup="searchPatients()">
+                    </div>
+                    <button class="btn btn-primary" onclick="openModal('patient-modal')">+ Register Patient</button>
+                </div>
+
+                <div class="card glass-card">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Patient Name</th>
+                                    <th>DOB / Gender</th>
+                                    <th>Blood Group</th>
+                                    <th>Phone</th>
+                                    <th>Email</th>
+                                    <th>Emergency Contact</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="patients-table-body">
+                                <tr><td colspan="8" class="text-center">Loading patients...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: DOCTORS -->
+            <section id="tab-doctors" class="tab-content">
+                <div class="toolbar">
+                    <div class="search-box">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="doctor-search" placeholder="Search doctors by name or specialization..." onkeyup="searchDoctors()">
+                    </div>
+                    <button class="btn btn-primary" onclick="openModal('doctor-modal')">+ Add New Doctor</button>
+                </div>
+
+                <div class="doctors-grid" id="doctors-grid">
+                    <!-- Loaded dynamically -->
+                </div>
+            </section>
+
+            <!-- TAB 4: APPOINTMENTS -->
+            <section id="tab-appointments" class="tab-content">
+                <div class="toolbar">
+                    <div class="filter-group">
+                        <button class="btn btn-secondary active" id="filter-app-all" onclick="loadAppointments('all')">All</button>
+                        <button class="btn btn-secondary" id="filter-app-today" onclick="loadAppointments('today')">Today Only</button>
+                    </div>
+                    <button class="btn btn-primary" onclick="openAppointmentModal()">+ Book Appointment</button>
+                </div>
+
+                <div class="card glass-card">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Appt ID</th>
+                                    <th>Patient</th>
+                                    <th>Doctor</th>
+                                    <th>Date & Time</th>
+                                    <th>Reason for Visit</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="appointments-table-body">
+                                <tr><td colspan="7" class="text-center">Loading appointments...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: MEDICAL RECORDS -->
+            <section id="tab-records" class="tab-content">
+                <div class="toolbar">
+                    <div class="search-box">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="record-patient-filter" placeholder="Filter records by Patient ID..." onchange="filterRecordsByPatient()">
+                    </div>
+                    <button class="btn btn-primary" onclick="openMedicalRecordModal()">+ New Medical Record</button>
+                </div>
+
+                <div class="records-container" id="medical-records-list">
+                    <!-- Loaded dynamically -->
+                </div>
+            </section>
+
+            <!-- TAB 6: BILLING -->
+            <section id="tab-billing" class="tab-content">
+                <div class="toolbar">
+                    <div class="revenue-badges">
+                        <div class="badge-card badge-success">
+                            <span>Collected:</span>
+                            <strong id="billing-paid-sum">$0.00</strong>
+                        </div>
+                        <div class="badge-card badge-warning">
+                            <span>Pending:</span>
+                            <strong id="billing-pending-sum">$0.00</strong>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="openInvoiceModal()">+ Create New Invoice</button>
+                </div>
+
+                <div class="card glass-card">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Invoice #</th>
+                                    <th>Patient</th>
+                                    <th>Date</th>
+                                    <th>Subtotal</th>
+                                    <th>Tax (5%)</th>
+                                    <th>Total Amount</th>
+                                    <th>Paid</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="invoices-table-body">
+                                <tr><td colspan="9" class="text-center">Loading invoices...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL 1: REGISTER PATIENT -->
+    <div class="modal" id="patient-modal">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h3 id="patient-modal-title">Register New Patient</h3>
+                <button class="close-btn" onclick="closeModal('patient-modal')">&times;</button>
+            </div>
+            <form id="patient-form" onsubmit="handlePatientSubmit(event)">
+                <input type="hidden" id="patient-id">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>First Name *</label>
+                        <input type="text" id="patient-first-name" required placeholder="e.g. Eleanor">
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name *</label>
+                        <input type="text" id="patient-last-name" required placeholder="e.g. Vance">
+                    </div>
+                    <div class="form-group">
+                        <label>Date of Birth *</label>
+                        <input type="date" id="patient-dob" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Gender *</label>
+                        <select id="patient-gender" required>
+                            <option value="MALE">Male</option>
+                            <option value="FEMALE">Female</option>
+                            <option value="OTHER">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number *</label>
+                        <input type="tel" id="patient-phone" required placeholder="+1 (555) 000-0000">
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="patient-email" placeholder="patient@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Blood Group</label>
+                        <select id="patient-blood">
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Emergency Contact Name</label>
+                        <input type="text" id="patient-emergency-name" placeholder="Contact Person">
+                    </div>
+                    <div class="form-group">
+                        <label>Emergency Contact Phone</label>
+                        <input type="tel" id="patient-emergency-phone" placeholder="Emergency Phone">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Full Address</label>
+                    <input type="text" id="patient-address" placeholder="Street, City, State">
+                </div>
+                <div class="form-group">
+                    <label>Medical History / Allergies</label>
+                    <textarea id="patient-notes" rows="2" placeholder="Known medical conditions, allergies, or prior surgeries..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('patient-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Patient</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: ADD DOCTOR -->
+    <div class="modal" id="doctor-modal">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h3>Add Specialist Doctor</h3>
+                <button class="close-btn" onclick="closeModal('doctor-modal')">&times;</button>
+            </div>
+            <form id="doctor-form" onsubmit="handleDoctorSubmit(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Doctor Full Name *</label>
+                        <input type="text" id="doc-name" required placeholder="Dr. John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label>Specialization *</label>
+                        <input type="text" id="doc-specialization" required placeholder="e.g. Cardiology, Neurology">
+                    </div>
+                    <div class="form-group">
+                        <label>Department *</label>
+                        <input type="text" id="doc-department" required placeholder="e.g. Internal Medicine">
+                    </div>
+                    <div class="form-group">
+                        <label>Qualification</label>
+                        <input type="text" id="doc-qualification" placeholder="e.g. MD, FACC">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number *</label>
+                        <input type="tel" id="doc-phone" required placeholder="+1 (555) 000-0000">
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="doc-email" placeholder="doctor@hospital.org">
+                    </div>
+                    <div class="form-group">
+                        <label>Consultation Fee ($) *</label>
+                        <input type="number" step="0.01" id="doc-fee" required placeholder="150.00">
+                    </div>
+                    <div class="form-group">
+                        <label>Available Days</label>
+                        <input type="text" id="doc-days" placeholder="Mon, Wed, Fri">
+                    </div>
+                    <div class="form-group">
+                        <label>Time Slot</label>
+                        <input type="text" id="doc-slot" placeholder="09:00 AM - 01:00 PM">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('doctor-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Doctor</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: BOOK APPOINTMENT -->
+    <div class="modal" id="appointment-modal">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h3>Book Patient Appointment</h3>
+                <button class="close-btn" onclick="closeModal('appointment-modal')">&times;</button>
+            </div>
+            <form id="appointment-form" onsubmit="handleAppointmentSubmit(event)">
+                <div class="form-group">
+                    <label>Select Patient *</label>
+                    <select id="app-patient-select" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Select Doctor *</label>
+                    <select id="app-doctor-select" required></select>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Appointment Date *</label>
+                        <input type="date" id="app-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Appointment Time *</label>
+                        <input type="time" id="app-time" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Reason for Visit</label>
+                    <textarea id="app-reason" rows="2" placeholder="Chief complaints or symptoms..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('appointment-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Confirm Booking</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 4: CREATE MEDICAL RECORD -->
+    <div class="modal" id="record-modal">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h3>New Medical Record & E-Prescription</h3>
+                <button class="close-btn" onclick="closeModal('record-modal')">&times;</button>
+            </div>
+            <form id="record-form" onsubmit="handleRecordSubmit(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Select Patient *</label>
+                        <select id="rec-patient-select" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Attending Doctor *</label>
+                        <select id="rec-doctor-select" required></select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Link Completed Appointment (Optional)</label>
+                    <select id="rec-appt-select"></select>
+                </div>
+                <div class="form-group">
+                    <label>Clinical Diagnosis *</label>
+                    <textarea id="rec-diagnosis" rows="2" required placeholder="Primary diagnosis and clinical observations..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Prescription Details</label>
+                    <textarea id="rec-prescription" rows="3" placeholder="Rx Medications, dosage, frequency, and duration..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Lab & Diagnostic Test Results</label>
+                    <textarea id="rec-lab-results" rows="2" placeholder="Blood tests, Radiology imaging, Pathology notes..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Doctor Instructions & Notes</label>
+                    <textarea id="rec-notes" rows="2" placeholder="Lifestyle advice, follow-up schedule..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('record-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Medical Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 5: CREATE INVOICE -->
+    <div class="modal" id="invoice-modal">
+        <div class="modal-content glass-card modal-lg">
+            <div class="modal-header">
+                <h3>Generate Billing Invoice</h3>
+                <button class="close-btn" onclick="closeModal('invoice-modal')">&times;</button>
+            </div>
+            <form id="invoice-form" onsubmit="handleInvoiceSubmit(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Select Patient *</label>
+                        <select id="inv-patient-select" required></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Link Appointment (Optional)</label>
+                        <select id="inv-appt-select"></select>
+                    </div>
+                </div>
+
+                <div class="items-section">
+                    <div class="section-title">
+                        <h4>Bill Line Items</h4>
+                        <button type="button" class="btn btn-sm btn-ghost" onclick="addInvoiceItemRow()">+ Add Item</button>
+                    </div>
+                    <div id="invoice-items-list">
+                        <!-- Dynamic items -->
+                    </div>
+                </div>
+
+                <div class="form-grid margin-top">
+                    <div class="form-group">
+                        <label>Discount Amount ($)</label>
+                        <input type="number" step="0.01" id="inv-discount" value="0.00" oninput="calculateInvoiceModalTotal()">
+                    </div>
+                    <div class="form-group">
+                        <label>Initial Payment Paid ($)</label>
+                        <input type="number" step="0.01" id="inv-paid" value="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label>Payment Method</label>
+                        <select id="inv-method">
+                            <option value="CASH">Cash</option>
+                            <option value="CREDIT_CARD">Credit Card</option>
+                            <option value="DEBIT_CARD">Debit Card</option>
+                            <option value="UPI">UPI</option>
+                            <option value="INSURANCE">Insurance Claim</option>
+                            <option value="NET_BANKING">Net Banking</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('invoice-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Generate Invoice</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 6: INVOICE PRINT VIEW -->
+    <div class="modal" id="print-invoice-modal">
+        <div class="modal-content glass-card modal-lg printable-area" id="printable-invoice">
+            <div class="modal-header no-print">
+                <h3>Invoice Details</h3>
+                <div class="header-actions">
+                    <button class="btn btn-sm btn-secondary" onclick="window.print()">🖨️ Print Invoice</button>
+                    <button class="close-btn" onclick="closeModal('print-invoice-modal')">&times;</button>
+                </div>
+            </div>
+            <div class="invoice-printable-body" id="invoice-details-view">
+                <!-- Loaded dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
